@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gespeicherte Einträge</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #d3d3d3; margin: 0; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; background: white; padding: 16px; border-radius: 8px; }
+    h1 { color: #ff69b4; }
+    .entry { background: #fff0f5; padding: 12px; border-radius: 8px; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center; }
+    .entry-buttons { display:flex; gap:8px; }
+    .btn { padding:8px 12px; border-radius:6px; border:none; cursor:pointer; }
+    .edit { background:#ff1493; color:white; }
+    .del { background:#dc3545; color:white; }
+    .back { background:#eee; color:#333; margin-bottom:12px; display:inline-block; }
+    .empty { color:#666; padding:20px; text-align:center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <button onclick="history.back()" class="btn back">← Zurück</button>
+    <h1>Gespeicherte Einträge</h1>
+    <div id="entriesContainer"></div>
+  </div>
+
+  <script>
+    function renderEntries() {
+      const container = document.getElementById('entriesContainer');
+      container.innerHTML = '';
+      const entries = JSON.parse(localStorage.getItem('fitnessEntries') || '[]');
+      if (!entries || entries.length === 0) {
+        container.innerHTML = '<div class="empty">Keine Einträge gefunden.</div>';
+        return;
+      }
+      
+      // Sortiere Einträge nach Datum (neueste zuerst)
+      entries.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      entries.forEach((e, idx) => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        const text = document.createElement('div');
+        text.textContent = `${e.date} - ${e.muscle} - ${e.device} - ${e.weight} kg - ${e.reps} Wiederholungen`;
+
+        const btns = document.createElement('div');
+        btns.className = 'entry-buttons';
+
+        const edit = document.createElement('button');
+        edit.className = 'btn edit';
+        edit.textContent = 'Bearbeiten';
+        edit.onclick = () => {
+          // Öffne die Hauptseite und fülle Felder (via sessionStorage)
+          sessionStorage.setItem('editEntryIndex', idx);
+          window.location.href = 'test chatgpt.html';
+        };
+
+        const del = document.createElement('button');
+        del.className = 'btn del';
+        del.textContent = 'Löschen';
+        del.onclick = () => {
+          entries.splice(idx, 1);
+          localStorage.setItem('fitnessEntries', JSON.stringify(entries));
+          renderEntries();
+        };
+
+        btns.appendChild(edit);
+        btns.appendChild(del);
+
+        div.appendChild(text);
+        div.appendChild(btns);
+        container.appendChild(div);
+      });
+    }
+
+    // Wenn die Hauptseite beim Laden sieht, dass sessionStorage.editEntryIndex gesetzt ist,
+    // kann sie den Eintrag zum Bearbeiten öffnen. (Die Hauptseite muss diese Logik lesen.)
+
+    renderEntries();
+  </script>
+</body>
+</html>

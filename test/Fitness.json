@@ -1,0 +1,10 @@
+{
+  "name": "Fitness-Tracker",
+  "short_name": "Tracker",
+  "theme_color": "#1b1d1f",
+  "background_color": "#d3d3d3",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/"
+}
